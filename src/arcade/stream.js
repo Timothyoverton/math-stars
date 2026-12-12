@@ -53,7 +53,36 @@ export function makeLanes(rng, q) {
   return { lanes, correct: lanes.indexOf(answer) }
 }
 
+// Easy level: whatever skill was picked, the kid gets only small addition and
+// subtraction (sums and differences within 100).
+function easyQuestion(rng) {
+  if (rng.next() < 0.5) {
+    const a = rng.int(3, 60)
+    const b = rng.int(2, 40)
+    return { prompt: `${a} + ${b}`, answer: a + b }
+  }
+  const a = rng.int(10, 99)
+  const b = rng.int(2, a - 1)
+  return { prompt: `${a} − ${b}`, answer: a - b }
+}
+
 export function makeQuestionStream(seed, skillId, ctx) {
+  if (ctx?.easy) {
+    const rng = makeRng(`${seed}:arcade:easy`)
+    let last = null
+    return {
+      next() {
+        for (;;) {
+          const q = easyQuestion(rng)
+          if (q.prompt === last) continue
+          const l = makeLanes(rng, q)
+          if (!l) continue
+          last = q.prompt
+          return { prompt: q.prompt, answer: String(q.answer), ...l }
+        }
+      },
+    }
+  }
   const skill = getSkill(skillId)
   if (!skill) throw new Error(`unknown skill: ${skillId}`)
   const rng = makeRng(`${seed}:arcade:${skillId}`)

@@ -13,7 +13,7 @@ export default function ArcadeResult() {
     <div className="panel arcade-result" data-testid="arcade-result">
       <h1>{r.newBest ? '🏆 New best!' : 'Round over!'}</h1>
       <p className="muted">
-        {getSkill(r.skillId)?.label} · {LEVELS[r.level]?.label}
+        {r.level === 'easy' ? 'Addition & subtraction' : getSkill(r.skillId)?.label} · {LEVELS[r.level]?.label}
       </p>
       <div className="arcade-result-score" data-testid="result-score">{r.score}</div>
       <p className="muted">best {r.best}</p>

@@ -5,7 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { rt } from './rt.js'
-import { LANE_W, LANES } from './sim.js'
+import { LANE_W, LANES, CAM_BACK } from './sim.js'
 import { labelTexture } from './labels.js'
 import ArcadeLoop from './ArcadeLoop.jsx'
 
@@ -221,7 +221,7 @@ function CameraRig() {
     const { x, d } = pose()
     const cam = state.camera
     const speedT = (s.speed - s.cfg.base) / Math.max(1, s.cfg.max - s.cfg.base)
-    cam.position.set(x * 0.55, 4.4, -d + 8.5)
+    cam.position.set(x * 0.55, 4.4, -d + CAM_BACK)
     cam.lookAt(x * 0.55, 1.6, -d - 14)
     const fov = 62 + Math.max(0, speedT) * 10
     if (Math.abs(cam.fov - fov) > 0.05) {

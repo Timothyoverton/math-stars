@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import ArcadeScene from './ArcadeScene.jsx'
 import Hud from './Hud.jsx'
 import { rt } from './rt.js'
-import { createSim, step, DT, LEVELS, levelFromMastery } from './sim.js'
+import { createSim, step, DT, LEVELS, levelFromMastery, visibleGate } from './sim.js'
 import { autopilot } from './autopilot.js'
 import { onKey, pointerHandlers, clearMoves } from './input.js'
 import { getSkill } from '../game/skills.js'
@@ -88,7 +88,7 @@ export default function ArcadePlay() {
       <Hud />
       <div className="arcade-overlay" ref={overlay}>
         <div className="arcade-title">GATE RUSH</div>
-        <div className="arcade-skill">{skill?.label}</div>
+        <div className="arcade-skill">{level === 'easy' ? 'Addition & subtraction' : skill?.label}</div>
         <div className="arcade-levels" role="group" aria-label="Difficulty">
           {Object.entries(LEVELS).map(([id, l]) => (
             <button
@@ -128,5 +128,6 @@ if (import.meta.env?.DEV && typeof window !== 'undefined') {
       return s && { status: s.status, score: s.score, hearts: s.hearts, t: s.t }
     },
     play: beginRound,
+    visiblePrompt: () => visibleGate(rt.sim).prompt,
   }
 }

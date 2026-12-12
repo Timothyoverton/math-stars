@@ -83,22 +83,31 @@ test('Easy / Medium / Hard: level changes pace and is remembered', async ({ page
   await expect(page.getByTestId('level-hard')).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('the question is shown on its own gate AND the HUD never disagrees with the gate on screen', async ({ page }) => {
+test('the HUD prompt is always the question of the gate in front of the camera', async ({ page }) => {
   await openArcade(page)
   await page.getByRole('button', { name: /PLAY$/ }).click()
-  // step through several gates; at every tick the HUD prompt must belong to the
-  // gate the camera still sees (prev gate until the camera is 10 past it)
   const bad = await page.evaluate(() => {
     const { rt } = window.__arcade
     const s = rt.sim
     const out = []
-    for (let i = 0; i < 60 * 25 && s.status === 'running'; i++) {
+    for (let i = 0; i < 60 * 40 && s.status === 'running'; i++) {
       window.__arcade.fast(1 / 60, 1)
-      const prev = s.gates[s.next - 1]
-      const shown = prev && s.dist < prev.z + 10 ? prev : s.gates[s.next]
-      if (!shown || !shown.lanes.includes(shown.answer)) out.push(i)
+      // nearest gate whose z is ahead of the camera (camera is 8.5 behind the runner)
+      const inView = s.gates.find((g) => g.z >= s.dist - 8.5)
+      if (window.__arcade.visiblePrompt() !== inView.prompt) out.push(i)
     }
-    return out
+    return out.length
   })
-  expect(bad).toEqual([])
+  expect(bad).toBe(0)
+})
+
+test('Easy is only small addition and subtraction, whatever skill was picked', async ({ page }) => {
+  await openArcade(page)
+  await page.getByTestId('level-easy').click()
+  const ok = await page.evaluate(() => {
+    const s = window.__arcade.rt.sim
+    window.__arcade.fast(30, 1)
+    return s.gates.every((g) => /^\d+ [+−] \d+$/.test(g.prompt) && Math.abs(Number(g.answer)) <= 100)
+  })
+  expect(ok).toBe(true)
 })

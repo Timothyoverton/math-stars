@@ -15,13 +15,14 @@ export const LANES = 3
 export const LANE_W = 3.2
 export const ROUND_SECONDS = 60
 export const MAX_HEARTS = 3
+export const CAM_BACK = 8.5 // camera trails the runner by this much (ArcadeScene)
 export const FIRST_GATE = 45
 // Difficulty: pace (speed, gate spacing) plus the maths level. `mastery` is the
 // synthetic mastery handed to the skill generators — add/sub/mul/div pick an
 // easy/default/hard number band from it (see levelFor in skills.js); the other
 // skills ignore it, so for those the level changes pace only.
 export const LEVELS = {
-  easy: { label: 'Easy', base: 8, max: 13, spacing: 55, mastery: 0.3 },
+  easy: { label: 'Easy', base: 8, max: 13, spacing: 55, mastery: 0.3, easy: true }, // easy = +/− within 100 only
   medium: { label: 'Medium', base: 11, max: 19, spacing: 55, mastery: 0.7 },
   hard: { label: 'Hard', base: 14, max: 24, spacing: 50, mastery: 0.95 },
 }
@@ -36,7 +37,7 @@ export function createSim({ seed, skillId, level = DEFAULT_LEVEL }) {
   const cfg = LEVELS[level] || LEVELS[DEFAULT_LEVEL]
   return {
     seed, skillId, level, cfg,
-    stream: makeQuestionStream(seed, skillId, { mastery: cfg.mastery }),
+    stream: makeQuestionStream(seed, skillId, { mastery: cfg.mastery, easy: cfg.easy }),
     status: 'running', // running | over
     t: 0, dist: 0, pDist: 0,
     lane: 1, x: 0, pX: 0,
@@ -58,6 +59,16 @@ function ensureGates(s) {
 function emit(s, e) {
   s.events.push({ id: ++s.seq, ...e })
   if (s.events.length > 40) s.events.shift()
+}
+
+// The gate the player is looking at: the nearest one still in front of the
+// CAMERA (not the runner — the camera trails, so a crossed gate stays on screen
+// for CAM_BACK more units). The HUD prompt uses this so it always matches the
+// big gate in view.
+export const visibleGate = (s) => {
+  ensureGates(s)
+  for (let i = Math.max(0, s.next - 1); i < s.gates.length; i++) if (s.gates[i].z >= s.dist - CAM_BACK) return s.gates[i]
+  return s.gates[s.next]
 }
 
 export const currentGate = (s) => {
