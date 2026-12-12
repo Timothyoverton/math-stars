@@ -6,6 +6,7 @@ export const rt = {
   playing: false, // false = attract mode (autopilot plays behind the Play overlay)
   alpha: 0, // fixed-step interpolation factor, 0-1
   skillId: null,
+  level: 'medium', // easy | medium | hard (see LEVELS in sim.js)
   mastery: null,
   finishing: false,
 }

@@ -22,7 +22,11 @@ export default function Hud() {
       const left = Math.max(0, Math.ceil(ROUND_SECONDS - s.t))
       e.time.textContent = live ? left + 's' : ''
       e.combo.textContent = live && s.combo >= 2 ? `🔥 ${s.combo}  ×${comboMultiplier(s.combo)}` : ''
-      const g = s.status === 'running' ? currentGate(s) : null
+      // The camera trails the runner, so a gate is still on screen for a moment
+      // after it's crossed. Keep showing ITS question until the camera is past,
+      // otherwise the prompt and the big gate in view disagree.
+      const prev = s.gates[s.next - 1]
+      const g = s.status !== 'running' ? null : prev && s.dist < prev.z + 10 ? prev : currentGate(s)
       e.prompt.textContent = g ? g.prompt : ''
       for (const ev of s.events) {
         if (ev.id <= seen) continue

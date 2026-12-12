@@ -1,5 +1,6 @@
 import { useResult, startArcade, toMenu, getState } from '../game/store.js'
 import { getSkill } from '../game/skills.js'
+import { LEVELS } from './sim.js'
 
 export default function ArcadeResult() {
   const r = useResult()
@@ -11,7 +12,9 @@ export default function ArcadeResult() {
   return (
     <div className="panel arcade-result" data-testid="arcade-result">
       <h1>{r.newBest ? '🏆 New best!' : 'Round over!'}</h1>
-      <p className="muted">{getSkill(r.skillId)?.label}</p>
+      <p className="muted">
+        {getSkill(r.skillId)?.label} · {LEVELS[r.level]?.label}
+      </p>
       <div className="arcade-result-score" data-testid="result-score">{r.score}</div>
       <p className="muted">best {r.best}</p>
       <div className="result-stars">

@@ -71,6 +71,7 @@ function GateSlot({ slot }) {
   const shown = useRef(-1)
   const tint = useRef(-1)
   const mats = useRef([])
+  const banner = useRef()
 
   useFrame(() => {
     const s = rt.sim
@@ -90,6 +91,10 @@ function GateSlot({ slot }) {
     if (shown.current !== g.i) {
       shown.current = g.i
       tint.current = -1
+      if (banner.current) {
+        banner.current.map = labelTexture(g.prompt, '#5b4bd6', 768, 192, 120)
+        banner.current.needsUpdate = true
+      }
       for (let l = 0; l < LANES; l++) {
         const mat = mats.current[l]
         mat.map = labelTexture(g.lanes[l], LANE_COLORS[l])
@@ -121,6 +126,11 @@ function GateSlot({ slot }) {
           <meshBasicMaterial ref={(m) => (mats.current[l] = m)} toneMapped={false} side={THREE.DoubleSide} transparent />
         </mesh>
       ))}
+      {/* the question rides on its own gate, so prompt and lanes can never disagree */}
+      <mesh position={[0, 5.2, 0]}>
+        <planeGeometry args={[LANE_W * 2.4, LANE_W * 0.6]} />
+        <meshBasicMaterial ref={banner} toneMapped={false} side={THREE.DoubleSide} transparent />
+      </mesh>
       <mesh position={[0, 3.9, 0]}>
         <boxGeometry args={[w + 1.2, 0.35, 0.35]} />
         <meshStandardMaterial color="#5b4bd6" emissive="#5b4bd6" emissiveIntensity={0.4} />
@@ -210,7 +220,7 @@ function CameraRig() {
     if (!s) return
     const { x, d } = pose()
     const cam = state.camera
-    const speedT = (s.speed - 8) / 12
+    const speedT = (s.speed - s.cfg.base) / Math.max(1, s.cfg.max - s.cfg.base)
     cam.position.set(x * 0.55, 4.4, -d + 8.5)
     cam.lookAt(x * 0.55, 1.6, -d - 14)
     const fov = 62 + Math.max(0, speedT) * 10

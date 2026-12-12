@@ -1072,3 +1072,22 @@ button:focus-visible {
     animation: none;
   }
 }
+
+.arcade-levels {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+.arcade-level {
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 14px;
+  padding: 8px 18px;
+  font-weight: 800;
+  font-size: 18px;
+  color: #fff;
+  background: rgba(31, 37, 64, 0.45);
+}
+.arcade-level.on {
+  color: #1f2540;
+  background: #fff;
+}

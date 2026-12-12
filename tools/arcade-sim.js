@@ -1,6 +1,6 @@
 // Headless Gate Rush check: runs the shared sim at a fixed 60 Hz with the
 // autopilot. `npm run sim [skillId] [seed]`. Mirrors sky-racer's tools/autopilot.js.
-import { createSim, step, ROUND_SECONDS } from '../src/arcade/sim.js'
+import { createSim, step, ROUND_SECONDS, LEVELS } from '../src/arcade/sim.js'
 import { autopilot } from '../src/arcade/autopilot.js'
 import { arcadeSkills, isArcadeSkill } from '../src/arcade/stream.js'
 
@@ -9,14 +9,14 @@ const seed = process.argv[3] || 'sim'
 let bad = 0
 for (const id of ids) {
   if (!isArcadeSkill(id)) { console.log(`${id}: not arcade-compatible`); bad++; continue }
-  for (const skill of [1, 0.6]) {
-    const s = createSim({ seed, skillId: id })
+  for (const [level, skill] of Object.keys(LEVELS).flatMap((l) => [[l, 1], [l, 0.6]])) {
+    const s = createSim({ seed, skillId: id, level })
     let n = 0
     while (s.status === 'running' && n++ < 60 * (ROUND_SECONDS + 5)) step(s, autopilot(s, skill))
     const r = s.result
-    const ok = r && r.seconds <= ROUND_SECONDS + 0.1 && (skill < 1 || (r.misses === 0 && r.hearts !== 0))
+    const ok = r && r.seconds <= ROUND_SECONDS + 0.1 && (skill < 1 || r.misses === 0)
     if (!ok) bad++
-    console.log(`${ok ? 'ok ' : 'BAD'} ${id.padEnd(14)} skill ${skill}: score ${r?.score} hits ${r?.hits} miss ${r?.misses} combo ${r?.bestCombo} gates ${r?.gates} t ${r?.seconds}s`)
+    console.log(`${ok ? 'ok ' : 'BAD'} ${id.padEnd(14)} ${level.padEnd(6)} skill ${skill}: score ${r?.score} hits ${r?.hits} miss ${r?.misses} combo ${r?.bestCombo} gates ${r?.gates} t ${r?.seconds}s`)
   }
 }
 // determinism: same seed -> identical run

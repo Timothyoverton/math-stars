@@ -1,11 +1,11 @@
 // The arcade screen: full-viewport R3F scene + DOM HUD + the "Tap to play"
 // overlay. Starts in attract mode (autopilot plays behind the overlay) —
 // the game visibly *is* a game before the kid touches anything.
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import ArcadeScene from './ArcadeScene.jsx'
 import Hud from './Hud.jsx'
 import { rt } from './rt.js'
-import { createSim, step, DT } from './sim.js'
+import { createSim, step, DT, LEVELS, levelFromMastery } from './sim.js'
 import { autopilot } from './autopilot.js'
 import { onKey, pointerHandlers, clearMoves } from './input.js'
 import { getSkill } from '../game/skills.js'
@@ -17,13 +17,13 @@ import { getState, finishArcade, toMenu } from '../game/store.js'
 function startAttract() {
   rt.playing = false
   rt.finishing = false
-  rt.sim = createSim({ seed: randomSeed(), skillId: rt.skillId, ctx: { mastery: rt.mastery } })
+  rt.sim = createSim({ seed: randomSeed(), skillId: rt.skillId, level: rt.level })
 }
 
 export function beginRound() {
   clearMoves()
   rt.finishing = false
-  rt.sim = createSim({ seed: randomSeed(), skillId: rt.skillId, ctx: { mastery: rt.mastery } })
+  rt.sim = createSim({ seed: randomSeed(), skillId: rt.skillId, level: rt.level })
   rt.playing = true
 }
 
@@ -31,11 +31,26 @@ export default function ArcadePlay() {
   const { skillId, mastery } = getState()
   const ptr = useMemo(pointerHandlers, [])
   const overlay = useRef(null)
+  // Easy / Medium / Hard: the kid's last choice, else derived from mastery.
+  const [level, setLevel] = useState(() => levelFromMastery(mastery))
+
+  function chooseLevel(l, save = true) {
+    if (rt.playing) return
+    setLevel(l)
+    rt.level = l
+    startAttract()
+    if (save) Store.setProfile({ arcadeLevel: l })
+  }
 
   useEffect(() => {
     rt.skillId = skillId
     rt.mastery = mastery
+    rt.level = levelFromMastery(mastery)
+    setLevel(rt.level)
     startAttract()
+    Store.getProfile().then((p) => {
+      if (p?.arcadeLevel && LEVELS[p.arcadeLevel] && !rt.playing) chooseLevel(p.arcadeLevel, false)
+    })
     const keys = (e) => {
       if (!rt.playing) {
         if (e.key === ' ' || e.key === 'Enter') {
@@ -74,6 +89,20 @@ export default function ArcadePlay() {
       <div className="arcade-overlay" ref={overlay}>
         <div className="arcade-title">GATE RUSH</div>
         <div className="arcade-skill">{skill?.label}</div>
+        <div className="arcade-levels" role="group" aria-label="Difficulty">
+          {Object.entries(LEVELS).map(([id, l]) => (
+            <button
+              key={id}
+              className={'arcade-level' + (id === level ? ' on' : '')}
+              data-testid={'level-' + id}
+              aria-pressed={id === level}
+              onClick={() => chooseLevel(id)}
+              onPointerUp={(e) => e.stopPropagation()}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
         <button className="arcade-go" onClick={play} onPointerUp={(e) => e.stopPropagation()}>
           ▶ PLAY
         </button>

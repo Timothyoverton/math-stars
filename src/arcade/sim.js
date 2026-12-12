@@ -16,22 +16,31 @@ export const LANE_W = 3.2
 export const ROUND_SECONDS = 60
 export const MAX_HEARTS = 3
 export const FIRST_GATE = 45
-export const GATE_SPACING = 55
-export const BASE_SPEED = 11
-export const MAX_SPEED = 19
+// Difficulty: pace (speed, gate spacing) plus the maths level. `mastery` is the
+// synthetic mastery handed to the skill generators — add/sub/mul/div pick an
+// easy/default/hard number band from it (see levelFor in skills.js); the other
+// skills ignore it, so for those the level changes pace only.
+export const LEVELS = {
+  easy: { label: 'Easy', base: 8, max: 13, spacing: 55, mastery: 0.3 },
+  medium: { label: 'Medium', base: 11, max: 19, spacing: 55, mastery: 0.7 },
+  hard: { label: 'Hard', base: 14, max: 24, spacing: 50, mastery: 0.95 },
+}
+export const DEFAULT_LEVEL = 'medium'
+export const levelFromMastery = (m) => (m == null ? DEFAULT_LEVEL : m < 0.5 ? 'easy' : m >= 0.9 ? 'hard' : 'medium')
 const STUMBLE_TIME = 0.9
 const BASE_POINTS = 10
 
 export const comboMultiplier = (combo) => Math.min(3, 1 + 0.5 * Math.floor(combo / 5))
 
-export function createSim({ seed, skillId, ctx }) {
+export function createSim({ seed, skillId, level = DEFAULT_LEVEL }) {
+  const cfg = LEVELS[level] || LEVELS[DEFAULT_LEVEL]
   return {
-    seed, skillId,
-    stream: makeQuestionStream(seed, skillId, ctx),
+    seed, skillId, level, cfg,
+    stream: makeQuestionStream(seed, skillId, { mastery: cfg.mastery }),
     status: 'running', // running | over
     t: 0, dist: 0, pDist: 0,
     lane: 1, x: 0, pX: 0,
-    speed: BASE_SPEED, stumble: 0,
+    speed: cfg.base, stumble: 0,
     hearts: MAX_HEARTS, score: 0, combo: 0, bestCombo: 0, hits: 0, misses: 0,
     gates: [], next: 0, // index of the next unresolved gate
     events: [], seq: 0,
@@ -42,7 +51,7 @@ export function createSim({ seed, skillId, ctx }) {
 function ensureGates(s) {
   while (s.gates.length < s.next + 4) {
     const i = s.gates.length
-    s.gates.push({ i, z: FIRST_GATE + i * GATE_SPACING, ...s.stream.next(), state: 'pending' })
+    s.gates.push({ i, z: FIRST_GATE + i * s.cfg.spacing, ...s.stream.next(), state: 'pending' })
   }
 }
 
@@ -61,7 +70,7 @@ function finish(s) {
   const total = s.hits + s.misses
   const accuracy = total ? s.hits / total : 0
   s.result = {
-    mode: 'arcade', skillId: s.skillId, score: s.score, hits: s.hits, misses: s.misses,
+    mode: 'arcade', skillId: s.skillId, level: s.level, score: s.score, hits: s.hits, misses: s.misses,
     bestCombo: s.bestCombo, accuracy, stars: total >= 5 ? starsForAccuracy(accuracy) : 0,
     seconds: Math.round(s.t * 10) / 10, gates: s.next,
   }
@@ -80,8 +89,8 @@ export function step(s, input, dt = DT) {
   s.x += (tx - s.x) * Math.min(1, 14 * dt)
 
   s.stumble = Math.max(0, s.stumble - dt)
-  const target = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * Math.min(1, s.combo / 20)
-  s.speed = s.stumble > 0 ? BASE_SPEED * 0.5 : target
+  const { base, max } = s.cfg
+  s.speed = s.stumble > 0 ? base * 0.5 : base + (max - base) * Math.min(1, s.combo / 20)
   s.dist += s.speed * dt
 
   const g = s.gates[s.next]

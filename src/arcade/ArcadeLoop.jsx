@@ -49,7 +49,7 @@ export default function ArcadeLoop({ onFinish }) {
       } else if (idle.current > 1.8) {
         idle.current = 0
         seen.current = 0
-        rt.sim = createSim({ seed: randomSeed(), skillId: rt.skillId, ctx: { mastery: rt.mastery } })
+        rt.sim = createSim({ seed: randomSeed(), skillId: rt.skillId, level: rt.level })
       }
     } else idle.current = 0
   })

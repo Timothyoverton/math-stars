@@ -4,8 +4,8 @@ import * as THREE from 'three'
 
 const cache = new Map()
 
-export function labelTexture(text, color) {
-  const key = color + '|' + text
+export function labelTexture(text, color, w = 384, h = 224, fontPx = 120) {
+  const key = `${color}|${w}x${h}|${text}`
   let t = cache.get(key)
   if (t) return t
   if (cache.size > 300) {
@@ -13,8 +13,8 @@ export function labelTexture(text, color) {
     cache.clear()
   }
   const c = document.createElement('canvas')
-  c.width = 384
-  c.height = 224
+  c.width = w
+  c.height = h
   const g = c.getContext('2d')
   const r = 36
   g.fillStyle = color
@@ -28,7 +28,7 @@ export function labelTexture(text, color) {
   g.fillStyle = '#1f2540'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  let size = 120
+  let size = fontPx
   g.font = `800 ${size}px system-ui, sans-serif`
   while (g.measureText(text).width > c.width - 70 && size > 28) {
     size -= 6

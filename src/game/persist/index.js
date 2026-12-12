@@ -35,7 +35,7 @@ export function _setAdapter(a) {
   adapter = a
 }
 
-const DEFAULT_PROFILE = { id: null, name: '', avatar: '🦊', yearLevel: 4 }
+const DEFAULT_PROFILE = { id: null, name: '', avatar: '🦊', yearLevel: 4, arcadeLevel: null }
 
 export const Store = {
   async getProfile() {
@@ -170,12 +170,13 @@ export const Store = {
   // Arcade rounds: per-skill best score and play count. No stars/mastery yet
   // (A3 folds those in). Returns { best, newBest } for the result screen.
   async recordArcade(skillId, result) {
+    const key = `${skillId}:${result.level || 'medium'}` // bests are per skill AND level
     const all = (await adapter.read(K.arcade)) || {}
-    const prev = all[skillId] || { best: 0, plays: 0 }
+    const prev = all[key] || { best: 0, plays: 0 }
     const newBest = result.score > prev.best
-    all[skillId] = { best: Math.max(prev.best, result.score), plays: prev.plays + 1 }
+    all[key] = { best: Math.max(prev.best, result.score), plays: prev.plays + 1 }
     await adapter.write(K.arcade, all)
-    return { best: all[skillId].best, newBest: newBest && prev.plays > 0 }
+    return { best: all[key].best, newBest: newBest && prev.plays > 0 }
   },
 
   async reset() {
