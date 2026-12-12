@@ -3,7 +3,8 @@ import { SKILLS, SKILLS_BY_ID, SKILLS_BY_GRADE, MIXED_SKILLS } from '../game/ski
 import { BOT_LEVELS } from '../game/bot.js'
 import { Store } from '../game/persist/index.js'
 import { session } from '../game/session.js'
-import { startPractice, startWarmup, startDailyChallenge, startExploreMode } from '../game/store.js'
+import { pickArcadeSkill } from '../arcade/pick.js'
+import { startArcade, startPractice, startWarmup, startDailyChallenge, startExploreMode } from '../game/store.js'
 import { hostRace, playBot } from '../game/mp.js'
 import { primeAudio } from '../game/celebrate.js'
 import { todayKey, dailySkill } from '../game/daily.js'
@@ -111,6 +112,19 @@ export default function Menu({ onOpenProgress, onOpenCollection }) {
 
   return (
     <div className="panel">
+      <button
+        className="arcade-cta"
+        data-testid="arcade-cta"
+        onClick={() => {
+          primeAudio()
+          const { skillId: id, mastery } = pickArcadeSkill(progress)
+          startArcade(id, mastery)
+        }}
+      >
+        <span>▶ PLAY ARCADE</span>
+        <small>Gate Rush · 60 seconds · we pick the maths</small>
+      </button>
+
       <h1>Hi{name ? `, ${name}` : ''}! Ready to practise?</h1>
       <p className="muted">
         {totalStars} star{totalStars === 1 ? '' : 's'} ·{' '}

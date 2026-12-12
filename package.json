@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint",
+    "sim": "node tools/arcade-sim.js",
     "deploy": "npm run build && gh-pages -d dist",
     "party:dev": "partykit dev",
     "party:deploy": "partykit deploy",
@@ -15,10 +16,15 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "partysocket": "^1.3.0",
+    "postprocessing": "^6.39.6",
     "qrcode": "^1.5.4",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

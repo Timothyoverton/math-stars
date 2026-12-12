@@ -17,7 +17,7 @@ const listeners = new Set()
 
 let state = {
   phase: 'menu', // 'menu' | 'warmup' | 'practice' | 'lobby' | 'countdown' | 'match' | 'result'
-  // | 'explore' | 'exploreStop'
+  // | 'explore' | 'exploreStop' | 'arcade' | 'arcadeResult'
   skillId: null, // skill picked for the current practice / race
   mastery: null, // rolling mastery (0-1) for skillId going into solo practice, or
   // null — drives adaptive difficulty for a few flagship skills (see skills.js).
@@ -136,6 +136,26 @@ export function finishMatch(result) {
 
 export function toMenu() {
   setState({ phase: 'menu', multiplayer: false, result: null })
+}
+
+// --- Arcade (Gate Rush) --- see docs/ARCADE.md
+// menu -> arcade -> arcadeResult -> arcade ... Per-frame state is in
+// src/arcade/rt.js, not here; only the phase changes go through the store.
+
+export function startArcade(skillId, mastery = null) {
+  setState((s) => ({
+    phase: 'arcade',
+    skillId,
+    mastery,
+    daily: false,
+    multiplayer: false,
+    result: null,
+    runId: s.runId + 1,
+  }))
+}
+
+export function finishArcade(result) {
+  setState({ phase: 'arcadeResult', result })
 }
 
 // --- Explore Mode ---

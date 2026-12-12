@@ -13,7 +13,7 @@ test('the Daily Challenge card starts a fixed, date-seeded set and marks itself 
   await page.waitForFunction(() => window.__store && window.__session)
 
   await expect(page.getByText("Today's Challenge")).toBeVisible()
-  await page.getByRole('button', { name: 'Play' }).click()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
 
   await page.waitForFunction(() => window.__store.getState().phase === 'practice')
   await page.waitForFunction(() => window.__store.getState().daily === true)

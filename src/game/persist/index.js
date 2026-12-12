@@ -15,6 +15,7 @@ const K = {
   collection: 'math-stars:v1:collection',
   daily: 'math-stars:v1:daily',
   explore: 'math-stars:v1:explore',
+  arcade: 'math-stars:v1:arcade',
 }
 
 const HISTORY_MAX = 200
@@ -166,7 +167,19 @@ export const Store = {
     return next
   },
 
+  // Arcade rounds: per-skill best score and play count. No stars/mastery yet
+  // (A3 folds those in). Returns { best, newBest } for the result screen.
+  async recordArcade(skillId, result) {
+    const all = (await adapter.read(K.arcade)) || {}
+    const prev = all[skillId] || { best: 0, plays: 0 }
+    const newBest = result.score > prev.best
+    all[skillId] = { best: Math.max(prev.best, result.score), plays: prev.plays + 1 }
+    await adapter.write(K.arcade, all)
+    return { best: all[skillId].best, newBest: newBest && prev.plays > 0 }
+  },
+
   async reset() {
+    await adapter.remove(K.arcade)
     await adapter.remove(K.profile)
     await adapter.remove(K.progress)
     await adapter.remove(K.history)

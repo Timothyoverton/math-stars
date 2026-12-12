@@ -33,7 +33,9 @@ Playwright approach, and the milestone order.
   `generate(rng)` function — no other wiring.
 - Question generators take a seeded RNG so solo and head-to-head share one code
   path and a race is reproducible.
-- No negative marking, no timers that punish — the audience is 9.
+- No negative marking — the audience is 9. Arcade rounds (`src/arcade/`, see
+  `docs/ARCADE.md`) may have pressure (clock, hearts), but failure is soft: it never
+  costs stars, gems or progress.
 
 ## Verify Before Declaring Done
 
